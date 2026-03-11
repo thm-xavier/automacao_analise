@@ -1,0 +1,15 @@
+# Dados baixados pelo robô (PDFs e planilhas com dados reais)
+ICMS_Downloads/
+
+# Arquivos de saída gerados pelos scripts
+*.ods
+*.xlsx
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# VSCode
+.vscode/

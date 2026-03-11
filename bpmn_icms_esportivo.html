@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPMN – ICMS Esportivo | Resolução SEDESE Nº 66/2021</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252a38;
+    --accent: #4f8ef7;
+    --accent2: #00c896;
+    --accent3: #f7a24f;
+    --accent4: #f74f4f;
+    --accent5: #a24ff7;
+    --text: #e8ecf4;
+    --text2: #8892a8;
+    --text3: #545f78;
+    --pool-dfope: #1a2535;
+    --pool-municipio: #1a2520;
+    --pool-sedese: #251a35;
+    --lane-h: 28px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    padding: 20px 32px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-area h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+  }
+  .logo-area p {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .header-meta {
+    display: flex; gap: 16px; align-items: center;
+  }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+  .badge.blue { background: rgba(79,142,247,.15); color: var(--accent); border: 1px solid rgba(79,142,247,.3); }
+  .badge.green { background: rgba(0,200,150,.12); color: var(--accent2); border: 1px solid rgba(0,200,150,.25); }
+
+  /* LEGEND */
+  .legend-bar {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    padding: 10px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+  .legend-swatch {
+    width: 16px; height: 16px; border-radius: 3px;
+    border: 1.5px solid;
+  }
+
+  /* CANVAS */
+  .canvas-wrap {
+    overflow: auto;
+    padding: 24px 32px 48px;
+    min-height: calc(100vh - 110px);
+  }
+
+  /* BPMN POOL */
+  .bpmn-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 1400px;
+    position: relative;
+  }
+
+  .pool {
+    display: flex;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0;
+  }
+  .pool + .pool { border-top: none; border-radius: 0; }
+  .pool:last-child { border-radius: 0 0 6px 6px; }
+  .pool:first-child { border-radius: 6px 6px 0 0; }
+
+  .pool-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    width: 36px;
+    min-width: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'IBM Plex Mono', monospace;
+    border-right: 1.5px solid var(--border);
+  }
+  .pool-label.municipio { background: rgba(0,200,150,.07); color: var(--accent2); }
+  .pool-label.dfope { background: rgba(79,142,247,.07); color: var(--accent); }
+  .pool-label.sedese { background: rgba(162,79,247,.07); color: var(--accent5); }
+
+  .pool-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lane {
+    display: flex;
+    align-items: flex-start;
+    min-height: 160px;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 12px;
+    gap: 8px;
+    position: relative;
+  }
+  .lane:last-child { border-bottom: none; }
+  .lane-label {
+    width: 100px;
+    min-width: 100px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-top: 4px;
+    line-height: 1.4;
+    border-right: 1px dashed var(--border);
+    padding-right: 8px;
+    height: 100%;
+  }
+  .lane-flow {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow: visible;
+    position: relative;
+    min-height: 100px;
+  }
+
+  /* NODES */
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .node-label {
+    font-size: 10px;
+    text-align: center;
+    max-width: 90px;
+    line-height: 1.35;
+    color: var(--text2);
+    font-weight: 500;
+  }
+  .node-label.bold { font-weight: 700; color: var(--text); }
+
+  /* Event shapes */
+  .ev {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .ev.start { background: rgba(0,200,150,.15); border: 2.5px solid var(--accent2); }
+  .ev.end { background: rgba(247,74,79,.15); border: 3.5px solid var(--accent4); }
+  .ev.intermediate { background: rgba(79,142,247,.1); border: 2px dashed var(--accent); }
+  .ev.timer { background: rgba(247,162,79,.12); border: 2px dashed var(--accent3); }
+
+  /* Task shapes */
+  .task {
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+    text-align: center;
+    line-height: 1.4;
+    font-weight: 500;
+    min-width: 90px;
+    max-width: 110px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all .18s;
+    flex-shrink: 0;
+    border: 1.5px solid;
+    position: relative;
+  }
+  .task:hover { transform: translateY(-2px); }
+  .task.municipio { background: rgba(0,200,150,.08); border-color: rgba(0,200,150,.35); color: #b0f0e0; }
+  .task.municipio:hover { background: rgba(0,200,150,.18); border-color: var(--accent2); }
+  .task.dfope { background: rgba(79,142,247,.08); border-color: rgba(79,142,247,.35); color: #b0c8f8; }
+  .task.dfope:hover { background: rgba(79,142,247,.18); border-color: var(--accent); }
+  .task.sedese { background: rgba(162,79,247,.08); border-color: rgba(162,79,247,.35); color: #d0b0f8; }
+  .task.sedese:hover { background: rgba(162,79,247,.18); border-color: var(--accent5); }
+  .task.warn { background: rgba(247,162,79,.08); border-color: rgba(247,162,79,.35); color: #f8d8b0; }
+  .task.warn:hover { background: rgba(247,162,79,.18); border-color: var(--accent3); }
+  .task.danger { background: rgba(247,74,79,.08); border-color: rgba(247,74,79,.35); color: #f8b0b2; }
+  .task.danger:hover { background: rgba(247,74,79,.18); border-color: var(--accent4); }
+
+  .task .task-type {
+    position: absolute;
+    top: 3px; left: 5px;
+    font-size: 8px;
+    opacity: .6;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Gateway shapes */
+  .gw {
+    width: 40px; height: 40px;
+    transform: rotate(45deg);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all .18s;
+    position: relative;
+  }
+  .gw:hover { transform: rotate(45deg) scale(1.1); }
+  .gw-inner {
+    transform: rotate(-45deg);
+    font-size: 16px;
+    line-height: 1;
+  }
+  .gw.xor { background: rgba(247,162,79,.12); border: 2px solid rgba(247,162,79,.5); }
+  .gw.and { background: rgba(79,142,247,.12); border: 2px solid rgba(79,142,247,.5); }
+
+  /* Arrows */
+  .arrow {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .arrow-line {
+    height: 1.5px;
+    background: var(--border);
+    position: relative;
+  }
+  .arrow-line::after {
+    content: '';
+    position: absolute;
+    right: -1px; top: 50%;
+    transform: translateY(-50%);
+    border-left: 7px solid var(--border);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+  }
+  .arrow.w20 .arrow-line { width: 20px; }
+  .arrow.w30 .arrow-line { width: 30px; }
+  .arrow.w40 .arrow-line { width: 40px; }
+  .arrow.w50 .arrow-line { width: 50px; }
+  .arrow.w60 .arrow-line { width: 60px; }
+  .arrow.w80 .arrow-line { width: 80px; }
+  .arrow.w100 .arrow-line { width: 100px; }
+  .arrow.accent .arrow-line { background: var(--accent); }
+  .arrow.accent .arrow-line::after { border-left-color: var(--accent); }
+  .arrow.green .arrow-line { background: var(--accent2); }
+  .arrow.green .arrow-line::after { border-left-color: var(--accent2); }
+  .arrow.warn .arrow-line { background: var(--accent3); }
+  .arrow.warn .arrow-line::after { border-left-color: var(--accent3); }
+  .arrow.danger .arrow-line { background: var(--accent4); }
+  .arrow.danger .arrow-line::after { border-left-color: var(--accent4); }
+
+  .arrow-label {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--text3);
+    white-space: nowrap;
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--bg);
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  /* Annotations */
+  .annotation {
+    background: rgba(255,255,255,.03);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 9.5px;
+    color: var(--text3);
+    line-height: 1.5;
+    max-width: 130px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Tooltips */
+  .task[data-tip], .gw[data-tip] {
+    --tip: attr(data-tip);
+  }
+  .tooltip-box {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 11.5px;
+    max-width: 280px;
+    line-height: 1.6;
+    color: var(--text);
+    box-shadow: 0 8px 32px rgba(0,0,0,.6);
+    pointer-events: none;
+  }
+  .tooltip-box.show { display: block; }
+  .tooltip-box strong { color: var(--accent); display: block; margin-bottom: 4px; font-size: 12px; }
+  .tooltip-box .tip-art { color: var(--text3); font-size: 10px; font-family: 'IBM Plex Mono', monospace; margin-top: 4px; }
+
+  /* Phase labels */
+  .phase-header {
+    padding: 6px 24px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .phase-num {
+    background: var(--accent);
+    color: #000;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .phase-num.green { background: var(--accent2); }
+  .phase-num.orange { background: var(--accent3); }
+  .phase-num.purple { background: var(--accent5); }
+
+  /* Big BPMN SVG section */
+  .bpmn-svg-section {
+    background: var(--surface);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  /* Process steps table */
+  .process-table {
+    background: var(--surface);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-top: 24px;
+  }
+  .process-table h2 {
+    padding: 14px 20px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--text3);
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 11.5px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  .td-art {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .td-actor {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  .td-actor.m { background: rgba(0,200,150,.12); color: var(--accent2); }
+  .td-actor.d { background: rgba(79,142,247,.12); color: var(--accent); }
+  .td-actor.s { background: rgba(162,79,247,.12); color: var(--accent5); }
+  .td-result { font-size: 10px; }
+  .td-result.ok { color: var(--accent2); }
+  .td-result.nok { color: var(--accent4); }
+  .td-result.warn { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>⚽ ICMS ESPORTIVO — FLUXO DE PROCESSO BPMN</h1>
+    <p>Resolução SEDESE Nº 66/2021 · Alterada pelas Resoluções Nº 73/2022 e Nº 23/2024</p>
+  </div>
+  <div class="header-meta">
+    <span class="badge blue">BPMN 2.0</span>
+    <span class="badge green">MG · Subsecretaria de Esportes</span>
+  </div>
+</header>
+
+<div class="legend-bar">
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(0,200,150,.15);border-color:var(--accent2)"></div> Município</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(79,142,247,.15);border-color:var(--accent)"></div> DFOPE</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(162,79,247,.15);border-color:var(--accent5)"></div> SEDESE</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(247,162,79,.15);border-color:var(--accent3);border-radius:50%"></div> Evento Temporizado</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(247,162,79,.15);border-color:var(--accent3);transform:rotate(45deg)"></div> Gateway XOR (decisão)</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(79,142,247,.15);border-color:var(--accent);transform:rotate(45deg)"></div> Gateway AND (paralelo)</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(0,200,150,.15);border-color:var(--accent2);border-radius:50%"></div> Início</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(247,74,79,.15);border-color:var(--accent4);border-radius:50%"></div> Fim</div>
+</div>
+
+<div class="canvas-wrap">
+
+<!-- ═══════════════════════════════════════════════
+     FASE 1 – HABILITAÇÃO DO CONSELHO MUNICIPAL
+══════════════════════════════════════════════════ -->
+<div class="phase-header"><span class="phase-num">FASE 1</span> HABILITAÇÃO — CONSELHO MUNICIPAL DE ESPORTES &nbsp;·&nbsp; Art. 4º a 11</div>
+
+<div class="bpmn-diagram">
+  <div class="pool">
+    <div class="pool-label municipio">Município</div>
+    <div class="pool-body">
+      <div class="lane">
+        <div class="lane-label">Gestor Esportivo Municipal</div>
+        <div class="lane-flow">
+
+          <!-- START -->
+          <div class="node">
+            <div class="ev start" title="Início do ano posterior ao ano-base">📅</div>
+            <div class="node-label bold">Início<br><small>(1 Jan)</small></div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <!-- CADASTRO GESTOR -->
+          <div class="node">
+            <div class="task municipio" data-tip="cadastro-gestor">
+              <span class="task-type">📋</span>
+              Cadastrar Gestor Esportivo no Sistema
+            </div>
+            <div class="node-label">Art. 3º §1°-§4°</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <!-- GW: já cadastrado? -->
+          <div class="node">
+            <div class="gw xor" title="Gestor já cadastrado?"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Já cadastrado?</div>
+          </div>
+          <div class="arrow w40"><div class="arrow-line green"></div><div class="arrow-label">Sim</div></div>
+
+          <!-- ENVIO DOCS CONSELHO -->
+          <div class="node">
+            <div class="task municipio" data-tip="docs-conselho">
+              <span class="task-type">📎</span>
+              Inserir docs. do Conselho no Sistema
+            </div>
+            <div class="node-label">Art. 4º I-IV<br>Prazo: 31/Jan</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <!-- TIMER -->
+          <div class="node">
+            <div class="ev timer">⏱</div>
+            <div class="node-label">Prazo 31/Jan</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <!-- SUBMETER -->
+          <div class="node">
+            <div class="task municipio" data-tip="submeter-hab">
+              <span class="task-type">📤</span>
+              Submeter p/ análise da DFOPE
+            </div>
+            <div class="node-label">Art. 6º</div>
+          </div>
+
+          <div class="annotation" style="margin-left:16px">
+            Documentos obrigatórios:<br>
+            · Lei/Decreto de criação<br>
+            · Portaria de nomeação<br>
+            · ≥3 Atas de reunião<br>
+            · Regimento Interno<br>
+            (Art. 4º I-IV)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POOL DFOPE -->
+  <div class="pool">
+    <div class="pool-label dfope">DFOPE</div>
+    <div class="pool-body">
+      <div class="lane">
+        <div class="lane-label">Análise Conselho</div>
+        <div class="lane-flow">
+          <div class="node">
+            <div class="task dfope" data-tip="analisa-conselho">
+              <span class="task-type">🔍</span>
+              Analisar documentação do Conselho
+            </div>
+            <div class="node-label">Art. 6º / Art. 11</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="gw xor"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Docs. completos?</div>
+          </div>
+          <div class="arrow w40"><div class="arrow-line"></div><div class="arrow-label">Não</div></div>
+
+          <div class="node">
+            <div class="task warn" data-tip="solicita-correc">
+              <span class="task-type">✏️</span>
+              Solicitar esclarecimentos ao Município
+            </div>
+            <div class="node-label">Art. 7º / Art. 8º</div>
+          </div>
+          <div class="arrow w30 warn"><div class="arrow-line warn"></div><div class="arrow-label">Resposta</div></div>
+
+          <div class="node">
+            <div class="gw xor"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Respondeu?</div>
+          </div>
+          <div class="arrow w40 green"><div class="arrow-line green"></div><div class="arrow-label">Sim – OK</div></div>
+
+          <div class="node">
+            <div class="task dfope" data-tip="publica-hab">
+              <span class="task-type">📢</span>
+              Publicar municípios habilitados
+            </div>
+            <div class="node-label">Art. 10<br>15° dia útil</div>
+          </div>
+          <div class="arrow w40 green"><div class="arrow-line green"></div></div>
+
+          <div class="node">
+            <div class="ev intermediate">✅</div>
+            <div class="node-label bold">Município Habilitado</div>
+          </div>
+
+          <div class="annotation" style="margin-left:20px">
+            Regras de validação:<br>
+            · Texto legível<br>
+            · Datas presentes<br>
+            · Assinaturas válidas<br>
+            · Continuidade do doc.<br>
+            (Art. 11 §1°-§2°)
+          </div>
+        </div>
+      </div>
+
+      <div class="lane" style="min-height:90px;">
+        <div class="lane-label" style="color:var(--accent4)">Reprovação / Recurso</div>
+        <div class="lane-flow">
+          <div class="node">
+            <div class="task danger" data-tip="inabilita">
+              <span class="task-type">🚫</span>
+              Inabilitar Município
+            </div>
+            <div class="node-label">Art. 9º</div>
+          </div>
+          <div class="arrow w30 danger"><div class="arrow-line danger"></div></div>
+          <div class="node">
+            <div class="ev timer">⏱</div>
+            <div class="node-label">7 dias p/ recurso</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="gw xor"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Município recorreu?</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div><div class="arrow-label">Sim</div></div>
+          <div class="node">
+            <div class="task dfope" data-tip="julga-recurso">
+              <span class="task-type">⚖️</span>
+              Analisar Recurso (DFOPE → SEDESE)
+            </div>
+            <div class="node-label">Art. 13-16</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="gw xor"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Recurso procedente?</div>
+          </div>
+          <div class="arrow w30 green"><div class="arrow-line green"></div><div class="arrow-label">Sim</div></div>
+          <div class="node">
+            <div class="ev intermediate" style="background:rgba(0,200,150,.15);border-color:var(--accent2)">✅</div>
+            <div class="node-label bold">Habilitado via Recurso</div>
+          </div>
+          <div class="arrow w30 danger"><div class="arrow-line danger"></div><div class="arrow-label">Não</div></div>
+          <div class="node">
+            <div class="ev end">🔚</div>
+            <div class="node-label">Excluído do ICMS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     FASE 2 – CADASTRO E COMPROVAÇÃO DE PROGRAMAS
+══════════════════════════════════════════════════ -->
+<div class="phase-header" style="margin-top:32px"><span class="phase-num green">FASE 2</span> CADASTRO E COMPROVAÇÃO DE PROGRAMAS/PROJETOS &nbsp;·&nbsp; Art. 17 a 19 + Anexos I e II</div>
+
+<div class="bpmn-diagram">
+  <div class="pool">
+    <div class="pool-label municipio">Município</div>
+    <div class="pool-body">
+      <div class="lane">
+        <div class="lane-label">Gestor Esportivo Municipal</div>
+        <div class="lane-flow">
+          <div class="node">
+            <div class="ev start">📅</div>
+            <div class="node-label bold">Município Habilitado</div>
+          </div>
+          <div class="arrow w30 green"><div class="arrow-line green"></div></div>
+
+          <div class="node">
+            <div class="task municipio" data-tip="cadastra-proj">
+              <span class="task-type">📝</span>
+              Cadastrar Programa/Projeto no Sistema
+            </div>
+            <div class="node-label">Art. 17<br>Até 30/Mar</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="task municipio" data-tip="preenche-dados">
+              <span class="task-type">🗂️</span>
+              Preencher dados do Programa/Projeto
+            </div>
+            <div class="node-label">Art. 18 I-VII</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="task municipio" data-tip="enquadra-ae">
+              <span class="task-type">🏷️</span>
+              Enquadrar em Atividade Esportiva
+            </div>
+            <div class="node-label">Art. 20<br>14 AEs</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="task municipio" data-tip="memoria-calc">
+              <span class="task-type">🔢</span>
+              Elaborar Memória de Cálculo de Participantes
+            </div>
+            <div class="node-label">Art. 18 VII<br>§4° reprovação automática</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="task municipio" data-tip="insere-docs">
+              <span class="task-type">📎</span>
+              Inserir Docs. Básicos e Complementares
+            </div>
+            <div class="node-label">Anexo I e II</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="ev timer">⏱</div>
+            <div class="node-label">Prazo 30/Mar</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="task municipio" data-tip="submete-proj">
+              <span class="task-type">📤</span>
+              Submeter p/ análise DFOPE
+            </div>
+            <div class="node-label">Art. 18 §3°<br>(irreversível)</div>
+          </div>
+
+          <div class="annotation" style="margin-left:16px">
+            Informações obrigatórias:<br>
+            · Instituição e estrutura física<br>
+            · Atividade esportiva<br>
+            · Modalidade(s)<br>
+            · Nº atletas/participantes<br>
+            · Memória de cálculo<br>
+            (Art. 18 I-VII)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POOL DFOPE ANÁLISE PROJ -->
+  <div class="pool">
+    <div class="pool-label dfope">DFOPE</div>
+    <div class="pool-body">
+      <div class="lane">
+        <div class="lane-label">Análise por Amostragem</div>
+        <div class="lane-flow">
+          <div class="node">
+            <div class="task dfope" data-tip="amostragem">
+              <span class="task-type">📊</span>
+              Selecionar amostra de projetos p/ análise
+            </div>
+            <div class="node-label">Art. 38 §1°</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="task dfope" data-tip="analisa-proj">
+              <span class="task-type">🔍</span>
+              Analisar docs básicos + complementares
+            </div>
+            <div class="node-label">Art. 38 / Art. 39</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+
+          <div class="node">
+            <div class="gw xor"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Verifica 6 critérios (Art. 39)</div>
+          </div>
+          <div class="arrow w40 green"><div class="arrow-line green"></div><div class="arrow-label">Aprovado</div></div>
+
+          <div class="node">
+            <div class="task dfope" data-tip="aprova-proj">
+              <span class="task-type">✅</span>
+              Aprovar Programa/Projeto (total ou parcial)
+            </div>
+            <div class="node-label">Art. 39 §1°</div>
+          </div>
+          <div class="arrow w30 green"><div class="arrow-line green"></div></div>
+
+          <div class="node">
+            <div class="task dfope" data-tip="calc-ie">
+              <span class="task-type">📐</span>
+              Calcular Índice de Esportes – IE
+            </div>
+            <div class="node-label">Art. 34</div>
+          </div>
+
+          <div class="annotation" style="margin-left:16px">
+            Critérios (Art. 39):<br>
+            I. Realização/participação<br>
+            II. Atividade esportiva<br>
+            III. Modalidade<br>
+            IV. Nº de atletas<br>
+            V. Memória de cálculo<br>
+            VI. Local cadastrado
+          </div>
+        </div>
+      </div>
+
+      <div class="lane" style="min-height:90px">
+        <div class="lane-label" style="color:var(--accent4)">Reprovação</div>
+        <div class="lane-flow">
+          <div class="node">
+            <div class="task danger" data-tip="reprova-proj">
+              <span class="task-type">🚫</span>
+              Reprovar Programa/Projeto
+            </div>
+            <div class="node-label">Art. 38 §2°</div>
+          </div>
+          <div class="arrow w50"><div class="arrow-line danger"></div></div>
+          <div class="node">
+            <div class="ev end">🔚</div>
+            <div class="node-label">Sem pontuação</div>
+          </div>
+
+          <div class="annotation" style="margin-left:16px">
+            Causas de reprovação:<br>
+            · Doc. ilegível/branco<br>
+            · Sem memória de cálculo<br>
+            · Sem doc. básico válido<br>
+            · Incompatível c/ AE<br>
+            (Art. 18 §1°-§6°)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     FASE 3 – ÍNDICES E IMPUGNAÇÃO
+══════════════════════════════════════════════════ -->
+<div class="phase-header" style="margin-top:32px"><span class="phase-num orange">FASE 3</span> DIVULGAÇÃO DOS ÍNDICES E IMPUGNAÇÃO &nbsp;·&nbsp; Art. 40 a 44</div>
+
+<div class="bpmn-diagram">
+  <div class="pool">
+    <div class="pool-label dfope">DFOPE</div>
+    <div class="pool-body">
+      <div class="lane">
+        <div class="lane-label">Publicação dos Índices</div>
+        <div class="lane-flow">
+          <div class="node">
+            <div class="ev timer">⏱</div>
+            <div class="node-label">Até 15/Jul</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="task dfope" data-tip="publica-ie-prov">
+              <span class="task-type">📢</span>
+              Publicar Índices Provisórios no Sistema
+            </div>
+            <div class="node-label">Art. 40</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="ev timer">⏱</div>
+            <div class="node-label">Até 15/Ago</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="task dfope" data-tip="publica-ie-def">
+              <span class="task-type">📢</span>
+              Publicar Índices Definitivos
+            </div>
+            <div class="node-label">Art. 40</div>
+          </div>
+          <div class="arrow w30 green"><div class="arrow-line green"></div></div>
+          <div class="node">
+            <div class="ev end">✅</div>
+            <div class="node-label bold">IE Definitivo Homologado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pool">
+    <div class="pool-label municipio">Município</div>
+    <div class="pool-body">
+      <div class="lane">
+        <div class="lane-label">Impugnação</div>
+        <div class="lane-flow">
+          <div class="node">
+            <div class="ev intermediate">⚠️</div>
+            <div class="node-label">Índice Provisório publicado</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="gw xor"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Município deseja impugnar?</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div><div class="arrow-label">Sim</div></div>
+          <div class="node">
+            <div class="ev timer">⏱</div>
+            <div class="node-label">15 dias</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="task municipio" data-tip="impugna">
+              <span class="task-type">📄</span>
+              Preencher Formulário de Impugnação por projeto
+            </div>
+            <div class="node-label">Art. 41 §1°</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="task dfope" data-tip="julga-impug">
+              <span class="task-type">⚖️</span>
+              DFOPE analisa impugnação → SEDESE
+            </div>
+            <div class="node-label">Art. 42</div>
+          </div>
+          <div class="arrow w30"><div class="arrow-line"></div></div>
+          <div class="node">
+            <div class="gw xor"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Impugnação procedente?</div>
+          </div>
+          <div class="arrow w30 green"><div class="arrow-line green"></div><div class="arrow-label">Sim</div></div>
+          <div class="node">
+            <div class="task dfope">
+              <span class="task-type">🔄</span>
+              Recalcular IE e atualizar Sistema
+            </div>
+            <div class="node-label">Art. 42</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     FASE 4 – FISCALIZAÇÃO
+══════════════════════════════════════════════════ -->
+<div class="phase-header" style="margin-top:32px"><span class="phase-num purple">FASE 4</span> FISCALIZAÇÃO E GUARDA DE DOCUMENTOS &nbsp;·&nbsp; Art. 45</div>
+
+<div class="bpmn-diagram">
+  <div class="pool">
+    <div class="pool-label municipio">Município</div>
+    <div class="pool-body">
+      <div class="lane" style="min-height:110px">
+        <div class="lane-label">Guarda de Docs.</div>
+        <div class="lane-flow">
+          <div class="node">
+            <div class="task warn">
+              <span class="task-type">🗄️</span>
+              Guardar toda documentação por 5 anos
+            </div>
+            <div class="node-label">Art. 45</div>
+          </div>
+          <div class="arrow w50 warn"><div class="arrow-line warn"></div></div>
+          <div class="node">
+            <div class="gw xor"><div class="gw-inner">✕</div></div>
+            <div class="node-label">Irregularidade constatada?</div>
+          </div>
+          <div class="arrow w40 danger"><div class="arrow-line danger"></div><div class="arrow-label">Sim + Má fé</div></div>
+          <div class="node">
+            <div class="task danger">
+              <span class="task-type">💸</span>
+              Desconto integral do repasse + sanções cíveis/penais
+            </div>
+            <div class="node-label">Art. 45 §2°</div>
+          </div>
+          <div class="arrow w30 warn"><div class="arrow-line warn"></div><div class="arrow-label">Sim s/ má fé</div></div>
+          <div class="node">
+            <div class="task warn">
+              <span class="task-type">💸</span>
+              Desconto proporcional no repasse seguinte
+            </div>
+            <div class="node-label">Art. 45 §1°</div>
+          </div>
+          <div class="arrow w30 green"><div class="arrow-line green"></div><div class="arrow-label">Não</div></div>
+          <div class="node">
+            <div class="ev end">✅</div>
+            <div class="node-label">Repasse normal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABELA DE REFERÊNCIA -->
+<div class="process-table">
+  <h2>📋 Referência Rápida — Todas as Etapas do Processo</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Fase</th>
+        <th>Etapa</th>
+        <th>Responsável</th>
+        <th>Prazo</th>
+        <th>Base Legal</th>
+        <th>Resultado se não cumprido</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Indicar e cadastrar Gestor Esportivo Municipal</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>Antes de 31/Jan</td>
+        <td class="td-art">Art. 3º</td>
+        <td class="td-result nok">Cadastro inválido → sem participação</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>Inserir documentação do Conselho Municipal (Lei criação, Portaria nomeação, ≥3 Atas, Regimento)</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>Até 31/Jan</td>
+        <td class="td-art">Art. 4º I-IV</td>
+        <td class="td-result nok">Inabilitação para o ICMS Esportivo</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>Analisar documentação do Conselho</td>
+        <td><span class="td-actor d">DFOPE</span></td>
+        <td>Após 31/Jan</td>
+        <td class="td-art">Art. 6º, 11</td>
+        <td class="td-result warn">Solicitação de esclarecimentos (Art. 7°)</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>Publicar municípios habilitados</td>
+        <td><span class="td-actor d">DFOPE</span></td>
+        <td>15° dia útil após 31/Jan</td>
+        <td class="td-art">Art. 10</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>Apresentar recurso contra inabilitação (se necessário)</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>7 dias após publicação</td>
+        <td class="td-art">Art. 12-16</td>
+        <td class="td-result nok">Preclusão — sem nova chance</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Cadastrar programas/projetos no Sistema</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>Até 30/Mar</td>
+        <td class="td-art">Art. 17</td>
+        <td class="td-result nok">Projeto não contabilizado</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Comprovação: inserir docs. básicos + complementares</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>Até 30/Mar</td>
+        <td class="td-art">Art. 18, Anexo I e II</td>
+        <td class="td-result nok">Reprovação automática</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Elaborar Memória de Cálculo de participantes</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>Junto c/ comprovação</td>
+        <td class="td-art">Art. 18 VII, §4°</td>
+        <td class="td-result nok">Reprovação automática garantida</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Enquadrar em uma das 14 Atividades Esportivas</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>Junto c/ cadastro</td>
+        <td class="td-art">Art. 20 a 33</td>
+        <td class="td-result nok">Reprovação / ajuste pela DFOPE</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Analisar projetos por amostragem</td>
+        <td><span class="td-actor d">DFOPE</span></td>
+        <td>Após 30/Mar</td>
+        <td class="td-art">Art. 38</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Calcular Índice de Esportes – IE</td>
+        <td><span class="td-actor d">DFOPE</span></td>
+        <td>Antes de 15/Jul</td>
+        <td class="td-art">Art. 34</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Publicar Índices Provisórios</td>
+        <td><span class="td-actor d">DFOPE</span></td>
+        <td>Até 15/Jul</td>
+        <td class="td-art">Art. 40</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Impugnar índices provisórios (se necessário)</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>15 dias após publicação</td>
+        <td class="td-art">Art. 41</td>
+        <td class="td-result nok">Preclusão — sem contestação posterior</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Julgar impugnações (DFOPE → SEDESE)</td>
+        <td><span class="td-actor d">DFOPE</span> / <span class="td-actor s">SEDESE</span></td>
+        <td>Antes de 15/Ago</td>
+        <td class="td-art">Art. 42</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Publicar Índices Definitivos</td>
+        <td><span class="td-actor d">DFOPE</span></td>
+        <td>Até 15/Ago</td>
+        <td class="td-art">Art. 40</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>Guardar toda documentação</td>
+        <td><span class="td-actor m">Município</span></td>
+        <td>5 anos</td>
+        <td class="td-art">Art. 45</td>
+        <td class="td-result nok">Desconto ou estorno de repasse + sanções</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- DOCUMENTOS POR AE -->
+<div class="process-table" style="margin-top:20px">
+  <h2>📎 Documento Básico Obrigatório por Atividade Esportiva (Anexo I)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Sigla</th>
+        <th>Atividade Esportiva</th>
+        <th>Nota</th>
+        <th>Doc. Básico Principal</th>
+        <th>Obs.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="td-art">PSE</td><td>Projetos Sócio-Educacionais</td><td>0,5</td><td>Boletim de competição ou Lista de frequência/presença</td><td>Periodicidade semanal, contraturno</td></tr>
+      <tr><td class="td-art">EPD</td><td>Esporte para Pessoas com Deficiência</td><td>1,0</td><td>Boletim de competição ou Lista de frequência/presença</td><td>Foco em inclusão social</td></tr>
+      <tr><td class="td-art">JEM</td><td>Jogos Escolares Municipais</td><td>1,0</td><td>Boletim de competição ou Lista de frequência/presença</td><td>Apenas alunos matriculados</td></tr>
+      <tr><td class="td-art">JEMG</td><td>Minas Olímpica – Jogos Escolares MG</td><td>1,0</td><td colspan="2">Dados gerenciados pela SEDESE — sem comprovação pelo município</td></tr>
+      <tr><td class="td-art">JIMI</td><td>Minas Olímpica – Jogos Interior MG</td><td>0,5</td><td colspan="2">Dados gerenciados pela SEDESE — sem comprovação pelo município</td></tr>
+      <tr><td class="td-art">AFA</td><td>Atividades Futebol Amador</td><td>0,5</td><td>Boletim de competição ou Lista de frequência/presença</td><td>Futebol de campo não profissional</td></tr>
+      <tr><td class="td-art">ETI</td><td>Esporte Terceira Idade</td><td>1,0</td><td>Boletim de competição ou Lista de frequência/presença</td><td>Participantes ≥ 60 anos</td></tr>
+      <tr><td class="td-art">AL</td><td>Atividades de Lazer</td><td>0,5</td><td>Boletim de competição ou Lista de frequência/presença</td><td>Saúde física/mental</td></tr>
+      <tr><td class="td-art">QAE</td><td>Qualificação Agente Esportivo</td><td>1,0</td><td>Certificado de participação ou Lista de frequência/presença</td><td>Nota 10 automática em modalidades</td></tr>
+      <tr><td class="td-art">XE</td><td>Xadrez na Escola</td><td>0,5</td><td>Boletim de competição ou Lista de frequência/presença</td><td>Restrito a estab. de ensino</td></tr>
+      <tr><td class="td-art">AE</td><td>Academia na Escola</td><td>0,5</td><td>Boletim de competição / Súmula / Lista de frequência</td><td>Contraturno, semanal, escola</td></tr>
+      <tr><td class="td-art">PP</td><td>Outros Programas/Projetos</td><td>1,5</td><td>Boletim de competição ou Lista de frequência/presença</td><td>Maior nota da tabela</td></tr>
+      <tr><td class="td-art">BA/BTE</td><td>Bolsa Atleta e Bolsa Técnico</td><td>1,0</td><td>Norma legal + Termo de autorização de execução</td><td>Alt. pela Resolução 23/2024</td></tr>
+      <tr><td class="td-art">IREE</td><td>Instalação/Reforma/Equipamento Esportivo</td><td>0,5</td><td>Foto placa inauguração + Doc. de liquidação/fiscal + Relatório de medição</td><td>Nota 10 em modalidades + 15 em atletas</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div><!-- /canvas-wrap -->
+
+<!-- TOOLTIP -->
+<div class="tooltip-box" id="tooltip"></div>
+
+<script>
+  const tips = {
+    'cadastro-gestor': {
+      title: 'Cadastro do Gestor Esportivo Municipal',
+      body: 'O Prefeito deve indicar servidor do quadro. Formulário impresso + assinado por ambos, com cópia do RG e CPF de ambos. Assinaturas devem ser similares às do documento de identidade.',
+      art: 'Art. 3º §1°-§4°'
+    },
+    'docs-conselho': {
+      title: 'Documentação do Conselho Municipal',
+      body: '① Lei/Decreto de criação (e alterações)\n② Portaria de nomeação dos conselheiros\n③ Mínimo 3 atas de reunião, datadas, assinadas\n④ Regimento interno vigente (publicado ou assinado)',
+      art: 'Art. 4º I-IV'
+    },
+    'submeter-hab': {
+      title: 'Submissão para Análise',
+      body: 'Todo envio é feito exclusivamente pelo Sistema de Informação ICMS Esportivo (icms.esportes.mg.gov.br). Documentos físicos não são aceitos.',
+      art: 'Art. 8º'
+    },
+    'analisa-conselho': {
+      title: 'Análise DFOPE — Conselho',
+      body: 'A DFOPE verifica: texto legível, datas, continuidade do documento, assinaturas dos conselheiros nomeados. Documentos ilegíveis, em branco, incompletos ou adulterados são rejeitados.',
+      art: 'Art. 11 §1°-§2°'
+    },
+    'solicita-correc': {
+      title: 'Solicitação de Esclarecimentos',
+      body: 'A DFOPE pode solicitar correções. O município deve responder inserindo novos documentos no Sistema — sem necessidade de postagem física. Sem resposta = inabilitação.',
+      art: 'Art. 7º / Art. 9º'
+    },
+    'publica-hab': {
+      title: 'Publicação dos Municípios Habilitados',
+      body: 'Publicada até o 15° dia útil após o prazo de 31/Janeiro. Lista disponível no Sistema de Informação ICMS Esportivo para todos.',
+      art: 'Art. 10'
+    },
+    'inabilita': {
+      title: 'Inabilitação do Município',
+      body: 'Ocorre quando: documentação não enviada no prazo, documentação inválida ou ausência de resposta a solicitações. Município perde direito ao ICMS Esportivo no ano-base.',
+      art: 'Art. 9º'
+    },
+    'julga-recurso': {
+      title: 'Recurso contra Inabilitação',
+      body: 'Formulário de Interposição de Recurso, impresso, assinado pelo Gestor, digitalizado e inserido no Sistema em até 7 dias. Não pode incluir novos documentos. DFOPE analisa e pode encaminhar ao Secretário.',
+      art: 'Art. 13-16'
+    },
+    'cadastra-proj': {
+      title: 'Cadastro do Programa/Projeto',
+      body: 'Municípios habilitados devem cadastrar TODOS os programas/projetos realizados no município ou com participação do município em outros municípios. Prazo: 30/Março do ano seguinte ao ano-base.',
+      art: 'Art. 17'
+    },
+    'preenches-dados': {
+      title: 'Dados Obrigatórios do Projeto',
+      body: '① Instituição\n② Estrutura física\n③ Dados gerais\n④ Atividade Esportiva\n⑤ Modalidade(s)\n⑥ Nº de atletas por modalidade\n⑦ Memória de cálculo detalhada',
+      art: 'Art. 18 I-VII'
+    },
+    'enquadra-ae': {
+      title: 'Enquadramento em Atividade Esportiva',
+      body: '14 atividades disponíveis: PSE, EPD, JEM, JEMG, JIMI, AFA, ETI, AL, QAE, XE, AE, PP, BA/BTE e IREE. Projetos com características de 2 AEs são validados conforme solicitação do município, exceto AFA, QAE, XE e IREE.',
+      art: 'Art. 20 a 33, §2°'
+    },
+    'memoria-calc': {
+      title: 'Memória de Cálculo — CRÍTICO',
+      body: 'Descrição DETALHADA do número de participantes por modalidade/categoria/naipe/turma/equipe. Não pode se limitar a indicar o documento. AUSÊNCIA = REPROVAÇÃO AUTOMÁTICA (§4°).',
+      art: 'Art. 18 VII, §4°'
+    },
+    'insere-docs': {
+      title: 'Inserção de Documentos',
+      body: 'Documentos digitais devem incluir print da tela com endereço eletrônico/link. Declarações NÃO são aceitas como complementar, exceto para comprovar vínculo ou deficiência. Assinaturas: manuscritas ou digitais com certificado.',
+      art: 'Anexo I — Obs. finais'
+    },
+    'submete-proj': {
+      title: 'Submissão Irreversível',
+      body: 'Após submeter à análise da DFOPE, o município NÃO pode realizar correções ou adequações. Verifique tudo antes de submeter!',
+      art: 'Art. 18 §3°'
+    },
+    'amostragem': {
+      title: 'Análise por Amostragem',
+      body: 'A DFOPE analisa uma amostra dos projetos — metodologia detalhada publicada no Sistema. Projetos aprovados na amostra que apresentem inconsistências podem ser reprovados ou aprovados parcialmente.',
+      art: 'Art. 38'
+    },
+    'analisa-proj': {
+      title: 'Critérios de Análise (Art. 39)',
+      body: '① Comprovação da realização\n② Atividade esportiva correta\n③ Modalidade confirmada\n④ Nº de atletas validado\n⑤ Memória de cálculo coerente\n⑥ Local cadastrado no Sistema\nDFOPE pode ajustar enquadramento, modalidade e número de atletas.',
+      art: 'Art. 39'
+    },
+    'aprova-proj': {
+      title: 'Aprovação Total ou Parcial',
+      body: 'Se não for possível identificar o número de participantes mas houver comprovação da modalidade, a DFOPE aplica o número convencional para uma disputa regular entre 2 equipes/participantes.',
+      art: 'Art. 39 §3°'
+    },
+    'calc-ie': {
+      title: 'Cálculo do Índice de Esportes – IE',
+      body: 'IE = Nota da AE (N) × Nota de Atletas (NA) × Nota de Modalidades (NM) × Peso da Receita Corrente Líquida per capita (P)\n\nNA e NM são tabelados por faixas populacionais (Anexos III e IV).',
+      art: 'Art. 34'
+    },
+    'reprova-proj': {
+      title: 'Causas de Reprovação Automática',
+      body: '• Documento ilegível, em branco, incompleto ou adulterado\n• Ausência de memória de cálculo\n• Sem ao menos 1 documento básico válido\n• Projeto não compatível com a AE informada\n• Nº de atletas superior ao cadastrado inicialmente',
+      art: 'Art. 18 §1°-§6°'
+    },
+    'publica-ie-prov': {
+      title: 'Índices Provisórios',
+      body: 'Publicados até 15/Julho de cada ano. Podem haver mais de uma prévia antes da data final. Início do prazo de 15 dias para impugnação.',
+      art: 'Art. 40'
+    },
+    'publica-ie-def': {
+      title: 'Índices Definitivos',
+      body: 'Publicados até 15/Agosto. Após esta publicação, da decisão do Secretário não cabe recurso na esfera administrativa.',
+      art: 'Art. 40, Art. 42 §único'
+    },
+    'impugna': {
+      title: 'Impugnação de Índice Provisório',
+      body: 'Um formulário por projeto. Assinado pelo Gestor Municipal, Prefeito ou representante de associação de municípios. Não pode incluir documentos ou memórias não enviados tempestivamente. Não cabe impugnação se o município já atingiu nota máxima.',
+      art: 'Art. 41'
+    },
+    'julga-impug': {
+      title: 'Julgamento da Impugnação',
+      body: 'DFOPE analisa primeiro. Se não reconsiderar, encaminha ao Secretário de Estado. Decisão do Secretário é final na esfera administrativa.',
+      art: 'Art. 42'
+    }
+  };
+
+  const tooltip = document.getElementById('tooltip');
+
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mouseenter', (e) => {
+      const key = el.getAttribute('data-tip');
+      const t = tips[key];
+      if (!t) return;
+      tooltip.innerHTML = `<strong>${t.title}</strong>${t.body.replace(/\n/g, '<br>')}<div class="tip-art">${t.art}</div>`;
+      tooltip.classList.add('show');
+    });
+    el.addEventListener('mousemove', (e) => {
+      tooltip.style.left = (e.clientX + 16) + 'px';
+      tooltip.style.top = (e.clientY - 8) + 'px';
+    });
+    el.addEventListener('mouseleave', () => {
+      tooltip.classList.remove('show');
+    });
+  });
+</script>
+</body>
+</html>

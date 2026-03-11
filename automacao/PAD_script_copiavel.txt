@@ -1,0 +1,260 @@
+@@@ INSTRUÇÕES @@@
+Este arquivo contém o esqueleto do fluxo PAD em formato de texto.
+No Power Automate Desktop, você pode copiar blocos de ações entre fluxos.
+Use este arquivo como referência para construir o fluxo manualmente.
+
+ATENÇÃO: Substitua todos os valores entre <COLCHETES> antes de usar.
+@@@@@@@@@@@@@@@@@
+
+================================================================================
+VARIÁVEIS DE ENTRADA (configurar em: Variáveis > Variáveis de entrada/saída)
+================================================================================
+
+Nome: UsuarioSistema    | Tipo: Texto    | Sensível: Não
+Nome: SenhaSistema      | Tipo: Texto    | Sensível: SIM ← importante
+Nome: PastaBase         | Tipo: Texto    | Valor padrão: C:\ICMS_Downloads\2025_Conselho
+Nome: UrlBase           | Tipo: Texto    | Valor padrão: http://www.icms.esportes.mg.gov.br
+
+================================================================================
+SUBFLUXO: Login
+================================================================================
+
+Web.LaunchEdge.LaunchEdge
+    Url: $'''%UrlBase%'''
+    WindowState: WebAutomation.BrowserWindowState.Normal
+    ClearCookies: False
+    WaitForPageToLoad: True
+    Timeout: 60
+    BrowserInstance=> Browser
+
+Web.WaitForWebPageContent.WaitForWebPageElement
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_CAMPO_USUARIO>'''
+    Timeout: 30
+
+Web.PopulateTextField.PopulateTextField
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_CAMPO_USUARIO>'''
+    Text: $'''%UsuarioSistema%'''
+    Mode: WebAutomation.PopulateTextMode.Replace
+    UnfocusAfterPopulate: False
+
+Web.PopulateTextField.PopulateTextField
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_CAMPO_SENHA>'''
+    Text: $'''%SenhaSistema%'''
+    Mode: WebAutomation.PopulateTextMode.Replace
+    UnfocusAfterPopulate: False
+
+Web.Click.Click
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_BOTAO_LOGIN>'''
+
+Web.WaitForWebPageContent.WaitForWebPageElement
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_MENU_PRINCIPAL_POS_LOGIN>'''
+    Timeout: 30
+
+================================================================================
+SUBFLUXO: ObterListaMunicipios
+================================================================================
+
+Web.GoToWebPage.GoToWebPage
+    BrowserInstance: Browser
+    Url: $'''%UrlBase%/<CAMINHO_LISTAR_MUNICIPIOS>'''
+    WaitForPageToLoad: True
+    Timeout: 60
+
+Web.Click.Click
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_LINK_COM_SOLICITACAO>'''
+
+Web.WaitForWebPageContent.WaitForWebPageElement
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_TABELA_MUNICIPIOS>'''
+    Timeout: 30
+
+Web.ExtractDataFromWebPage.ExtractDataFromWebPage
+    BrowserInstance: Browser
+    Timeout: 60
+    DataFromWebPage=> ListaMunicipios
+
+# IMPORTANTE: Ao gravar esta ação, selecione a tabela e configure:
+# - Coluna "codigo": valor do código do município
+# - Coluna "nome": nome do município
+# - Coluna "link": atributo href do link para acessar o município
+
+================================================================================
+SUBFLUXO: ProcessarMunicipio (executado dentro do loop)
+================================================================================
+
+# Parâmetro de entrada: MunicipioAtual (linha da DataTable)
+
+SET CodigoMunicipio TO MunicipioAtual['codigo']
+SET NomeMunicipio TO MunicipioAtual['nome']
+SET NomePastaSeguro TO NomeMunicipio  # remover caracteres inválidos se necessário
+SET CaminhoPasta TO $'''%PastaBase%\%CodigoMunicipio%_%NomePastaSeguro%'''
+
+# Verificar se já existe (retomada)
+Folder.DoesExistFolder
+    Folder: $'''%CaminhoPasta%'''
+    FolderExists=> JaExiste
+
+IF JaExiste = True THEN
+    # pular município
+    GOTO ProximoMunicipio
+END
+
+# Criar pastas
+Folder.CreateFolder
+    Folder: $'''%CaminhoPasta%\01_Leis_Decretos'''
+
+Folder.CreateFolder
+    Folder: $'''%CaminhoPasta%\02_Regimentos'''
+
+Folder.CreateFolder
+    Folder: $'''%CaminhoPasta%\03_Nomeacoes'''
+
+Folder.CreateFolder
+    Folder: $'''%CaminhoPasta%\04_Atas_Reuniao'''
+
+# Emular município
+Web.Click.Click
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_LINK_MUNICIPIO_NA_TABELA>'''
+
+Web.WaitForWebPageContent.WaitForWebPageElement
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_BOTAO_EMULAR>'''
+    Timeout: 20
+
+Web.Click.Click
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_BOTAO_EMULAR>'''
+
+Web.WaitForWebPageContent.WaitForWebPageElement
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_MENU_MEU_MUNICIPIO>'''
+    Timeout: 20
+
+Web.Click.Click
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_MENU_MEU_MUNICIPIO>'''
+
+Web.Click.Click
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_MENU_DOCUMENTOS>'''
+
+Web.WaitForWebPageContent.WaitForWebPageElement
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_ABAS_CATEGORIAS>'''
+    Timeout: 30
+
+================================================================================
+SUBFLUXO: BaixarCategoria (chamado 4 vezes com parâmetros diferentes)
+================================================================================
+
+# Parâmetros: SeletorAba, PastaDestino, NomeContador
+
+# Clicar na aba da categoria
+Web.Click.Click
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''%SeletorAba%'''
+
+Web.WaitForWebPageContent.WaitForWebPageElement
+    BrowserInstance: Browser
+    FindMode: WebAutomation.FindMode.CustomSelector
+    CustomSelector: $'''<SELETOR_TABELA_DOCUMENTOS_OU_MSG_VAZIA>'''
+    Timeout: 15
+
+# Extrair todas as URLs dos documentos
+Web.ExtractDataFromWebPage.ExtractDataFromWebPage
+    BrowserInstance: Browser
+    Timeout: 30
+    DataFromWebPage=> ListaUrls
+
+# CONFIGURAR: selecionar um ícone de documento → extrair atributo "href"
+# O PAD detecta o padrão e extrai todos da coluna
+
+SET Contador TO 0
+
+LOOP FOREACH UrlDocumento IN ListaUrls
+    # Extrair nome do arquivo da URL
+    Text.GetSubtext.GetSubtextFromEnd
+        Text: $'''%UrlDocumento%'''
+        Count: 50  # ajustar conforme comprimento máximo do nome
+        Result=> NomeComPath
+
+    # Alternativa: usar expressão para pegar após último "/"
+    # Isso depende da versão do PAD disponível
+
+    Web.DownloadFromWeb.DownloadToFile
+        URL: $'''%UrlDocumento%'''
+        ConnectionTimeout: 30
+        FollowRedirection: True
+        ClearCookies: False
+        UserAgent: $'''Mozilla/5.0'''
+        FilePath: $'''%PastaDestino%\%NomeArquivo%'''
+
+    Variables.IncrementVariable
+        Variable: Contador
+        Value: 1
+
+    WAIT 1  # aguardar 1 segundo entre downloads
+
+END LOOP
+
+================================================================================
+SUBFLUXO: RegistrarLog
+================================================================================
+
+# Gravar no arquivo CSV de log
+SET LinhaLog TO $'''%CodigoMunicipio%,%NomeMunicipio%,%ContLeis%,%ContRegimentos%,%ContNomeacoes%,%ContAtas%,%TotalDocs%,OK,%DataHoraAtual%'''
+
+File.AppendTextToFile
+    FilePath: $'''%PastaBase%\_LOG_downloads.csv'''
+    TextToAppend: $'''%LinhaLog%'''
+    AppendNewLine: True
+    Encoding: File.FileEncoding.UTF8WithBOM
+
+================================================================================
+SELETORES QUE VOCÊ PRECISA INSPECIONAR NO SISTEMA
+(abrir DevTools no Edge: F12)
+================================================================================
+
+Para encontrar cada seletor:
+1. Abra o sistema no Edge
+2. Pressione F12 para abrir DevTools
+3. Clique no ícone de seleção de elemento (Ctrl+Shift+C)
+4. Clique no elemento desejado na página
+5. No HTML destacado: botão direito → Copiar → Copiar seletor CSS
+
+Elementos que você precisa mapear:
+[ ] Campo de usuário no login
+[ ] Campo de senha no login
+[ ] Botão "Entrar/Login"
+[ ] Confirmação de login bem-sucedido (qualquer elemento do menu principal)
+[ ] Link "Com Solicitação" na lista de municípios
+[ ] Tabela de municípios (para extração)
+[ ] Link/botão de acesso a cada município na tabela
+[ ] Botão "Emular"
+[ ] Item de menu "Meu Município"
+[ ] Item de menu "Documentos"
+[ ] Abas das 4 categorias (Leis/Decretos, Regimentos, Nomeações, Atas)
+[ ] Ícones de documento na coluna "Arquivo" de cada categoria
+[ ] Link/botão "Sair da emulação"
